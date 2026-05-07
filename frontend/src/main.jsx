@@ -26,7 +26,7 @@ const API_BASE_URL = configuredApiBaseUrl
   ? configuredApiBaseUrl.replace(/\/$/, '')
   : import.meta.env.DEV
     ? 'http://127.0.0.1:8001'
-    : `${window.location.protocol}//${window.location.hostname}:8000`;
+    : '';
 
 async function api(path, options = {}, token) {
   const headers = { ...(options.headers || {}) };

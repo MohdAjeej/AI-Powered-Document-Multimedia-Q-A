@@ -1,4 +1,5 @@
 from functools import lru_cache
+from os import getenv
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,11 +26,15 @@ class Settings(BaseSettings):
         docker_database = "@db:5432/" in self.database_url
         if docker_database and not Path("/.dockerenv").exists():
             return "sqlite+pysqlite:///./dev.db"
+        if getenv("VERCEL") and self.database_url.startswith("sqlite"):
+            return "sqlite+pysqlite:////tmp/dev.db"
         return self.database_url
 
     @property
     def resolved_upload_dir(self) -> Path:
         upload_dir = self.upload_dir
+        if getenv("VERCEL") and not upload_dir.is_absolute():
+            return Path("/tmp/uploads")
         is_docker_default = upload_dir.as_posix() == "/app/uploads"
         if is_docker_default and not Path("/.dockerenv").exists():
             return Path("../runtime/uploads")

@@ -68,6 +68,38 @@ npm install
 npm run dev
 ```
 
+## Deploy on Vercel
+
+This repo includes `vercel.json` and `api/index.py`, so Vercel can build the React frontend and serve the FastAPI backend from `/api`.
+
+1. Push this repository to GitHub.
+2. In Vercel, import the repository.
+3. Keep the project root as the root directory.
+4. Vercel will use:
+
+```text
+Install Command: cd frontend && npm install
+Build Command: cd frontend && npm install && npm run build
+Output Directory: frontend/dist
+```
+
+Recommended Vercel environment variables:
+
+```text
+JWT_SECRET=replace-with-a-strong-secret
+OPENAI_API_KEY=your-openai-api-key
+BACKEND_CORS_ORIGINS=https://your-project.vercel.app
+VITE_API_BASE_URL=
+```
+
+For persistent production data, add a hosted PostgreSQL database and set:
+
+```text
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:PORT/DATABASE
+```
+
+Without `DATABASE_URL`, Vercel uses temporary SQLite storage in `/tmp`, which can reset between serverless function instances. Uploaded files on Vercel also use temporary storage, so use an object storage service for durable media uploads in production.
+
 ## API Overview
 
 All protected endpoints require:
